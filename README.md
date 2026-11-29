@@ -1,9 +1,10 @@
 # io-plugin-filesystem
 
-[![version](https://img.shields.io/github/v/release/flowscripter/io-plugin-filesystem?sort=semver)](https://github.com/flowscripter/io-plugin-filesystem/releases)
-[![build](https://img.shields.io/github/actions/workflow/status/flowscripter/io-plugin-filesystem/release-bun-library.yml)](https://github.com/flowscripter/io-plugin-filesystem/actions/workflows/release-bun-library.yml)
-[![docs](https://img.shields.io/badge/docs-API-blue)](https://flowscripter.github.io/io-plugin-filesystem/index.html)
-[![license: MIT](https://img.shields.io/github/license/flowscripter/io-plugin-filesystem)](https://github.com/flowscripter/io-plugin-filesystem/blob/main/LICENSE)
+[![version](https://raw.githubusercontent.com/flowscripter/io-plugin-filesystem/badges/version.svg)](https://github.com/flowscripter/io-plugin-filesystem/releases)
+[![build](https://github.com/flowscripter/io-plugin-filesystem/actions/workflows/release-bun-library.yml/badge.svg?branch=main)](https://github.com/flowscripter/io-plugin-filesystem/actions/workflows/release-bun-library.yml)
+[![coverage](https://raw.githubusercontent.com/flowscripter/io-plugin-filesystem/badges/coverage.svg)](https://github.com/flowscripter/io-plugin-filesystem/actions/workflows/release-bun-library.yml?query=branch%3Amain)
+[![docs](https://raw.githubusercontent.com/flowscripter/io-plugin-filesystem/badges/docs.svg)](https://flowscripter.github.io/io-plugin-filesystem/index.html)
+[![license](https://raw.githubusercontent.com/flowscripter/io-plugin-filesystem/badges/license.svg)](https://github.com/flowscripter/io-plugin-filesystem/blob/main/LICENSE)
 
 > Local filesystem source/sink plugin for
 > [pluggable-io-framework](https://github.com/flowscripter/pluggable-io-framework),
