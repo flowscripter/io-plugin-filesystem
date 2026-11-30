@@ -6,10 +6,7 @@
 [![docs](https://raw.githubusercontent.com/flowscripter/io-plugin-filesystem/badges/docs.svg)](https://flowscripter.github.io/io-plugin-filesystem/index.html)
 [![license](https://raw.githubusercontent.com/flowscripter/io-plugin-filesystem/badges/license.svg)](https://github.com/flowscripter/io-plugin-filesystem/blob/main/LICENSE)
 
-> Local filesystem source/sink plugin for
-> [pluggable-io-framework](https://github.com/flowscripter/pluggable-io-framework),
-> loaded via
-> [dynamic-plugin-framework](https://github.com/flowscripter/dynamic-plugin-framework)
+> Local filesystem source/sink plugin for [pluggable-io-framework](https://github.com/flowscripter/pluggable-io-framework)
 
 ## Key Features
 
