@@ -1,12 +1,14 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdir, mkdtemp, rm, symlink } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
   DefaultPluginManager,
   LocalFolderPluginRepository,
   NpmPluginRepository,
+  registerSharedModules,
 } from "@flowscripter/dynamic-plugin-framework";
+import * as ioApi from "@flowscripter/pluggable-io-framework-api";
 import {
   type IOProviderFactory,
   type Item,
@@ -19,6 +21,16 @@ import { filesystemIOProviderFactory } from "../src/FilesystemIOProviderFactory.
 
 const packageRoot = resolve(import.meta.dir, "..");
 const PACKAGE_JSON_NAMESPACE = "pluggable-io-framework";
+const API_PACKAGE = "@flowscripter/pluggable-io-framework-api";
+
+// A host supplies the API package to plugins, as the plugin declares it in
+// sharedModules and does not bundle it.
+beforeAll(async () => {
+  const apiPackageJson = JSON.parse(
+    await readFile(join(packageRoot, "node_modules", API_PACKAGE, "package.json"), "utf8"),
+  ) as { version: string };
+  registerSharedModules({ [API_PACKAGE]: { version: apiPackageJson.version, exports: ioApi } });
+});
 
 describe("filesystemPlugin", () => {
   test("registers the filesystem provider factory on the provider factory extension point", async () => {
@@ -28,36 +40,26 @@ describe("filesystemPlugin", () => {
     );
     expect(await descriptor?.factory.create()).toBe(filesystemIOProviderFactory);
   });
+
+  test("declares the API package as a shared module with the peerDependency range", () => {
+    expect(filesystemPlugin.sharedModules?.[API_PACKAGE]).toBe(
+      packageJson.peerDependencies[API_PACKAGE],
+    );
+  });
 });
 
 describe("dynamic loading via dynamic-plugin-framework", () => {
-  const bundlePath = join(packageRoot, "dist", "bundle.js");
+  const entryPath = join(packageRoot, "dist", "index.js");
   let dataDir: string;
   let pluginFolder: string;
   let repository: LocalFolderPluginRepository;
 
   beforeAll(async () => {
-    // Build the real bundle so this test proves loading actual compiled/minified
-    // output through dynamic-plugin-framework's import(), not just source via tsc.
-    const build = Bun.spawnSync(
-      [
-        "bun",
-        "build",
-        "index.ts",
-        "--outdir",
-        "./dist",
-        "--entry-naming",
-        "bundle.js",
-        "--target",
-        "bun",
-        "--minify",
-        "--external",
-        "@flowscripter/dynamic-plugin-framework",
-      ],
-      { cwd: packageRoot },
-    );
+    // Build the published output so this test loads the tsc-emitted JS
+    // through dynamic-plugin-framework's import(), not the TypeScript source.
+    const build = Bun.spawnSync(["bun", "run", "build"], { cwd: packageRoot });
     if (build.exitCode !== 0) {
-      throw new Error(`Plugin bundle build failed: ${build.stderr.toString()}`);
+      throw new Error(`Plugin build failed: ${build.stdout.toString()}${build.stderr.toString()}`);
     }
 
     dataDir = await mkdtemp(join(tmpdir(), "pluggable-io-fs-plugin-data-"));
@@ -66,7 +68,7 @@ describe("dynamic loading via dynamic-plugin-framework", () => {
     await repository.writeManifest([
       {
         pluginId: "io-plugin-filesystem",
-        bundlePath,
+        bundlePath: entryPath,
         extensionPoints: [PLUGGABLE_IO_FRAMEWORK_PROVIDER_FACTORY_EXTENSION_POINT],
         name: "io-plugin-filesystem",
         version: "0.1.0",
@@ -77,6 +79,12 @@ describe("dynamic loading via dynamic-plugin-framework", () => {
   afterAll(async () => {
     await rm(dataDir, { recursive: true, force: true });
     await rm(pluginFolder, { recursive: true, force: true });
+  });
+
+  test("keeps the API package as a bare import in the built JS", async () => {
+    const source = await readFile(join(packageRoot, "dist", "src", "FilesystemPlugin.js"), "utf8");
+    const imports = new Bun.Transpiler({ loader: "js" }).scanImports(source).map((i) => i.path);
+    expect(imports).toContain(API_PACKAGE);
   });
 
   test("discovers and instantiates the filesystem provider factory through a real import()", async () => {
@@ -152,6 +160,23 @@ describe("NpmPluginRepository discovery", () => {
       extensions[0]!.extensionHandle,
     )) as IOProviderFactory;
     expect(typeof factory.createProvider).toBe("function");
+  });
+});
+
+describe("package.json packaging", () => {
+  test("lists the API package as a peerDependency, not a dependency", () => {
+    expect(packageJson.peerDependencies[API_PACKAGE]).toBeDefined();
+    expect((packageJson.dependencies as Record<string, string>)[API_PACKAGE]).toBeUndefined();
+  });
+
+  test("points the entry points at the tsc output", () => {
+    expect(packageJson.main).toBe("dist/index.js");
+    expect(packageJson.types).toBe("dist/index.d.ts");
+    expect(packageJson.exports["."]).toEqual({
+      bun: "./index.ts",
+      types: "./dist/index.d.ts",
+      default: "./dist/index.js",
+    });
   });
 });
 

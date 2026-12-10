@@ -17,6 +17,8 @@ const filesystemExtensionDescriptor: ExtensionDescriptor = {
 
 const filesystemPlugin: Plugin = {
   extensionDescriptors: [filesystemExtensionDescriptor],
+  // Kept equal to the package.json peerDependencies range.
+  sharedModules: { "@flowscripter/pluggable-io-framework-api": "^3.1.0" },
 };
 
 export default filesystemPlugin;
