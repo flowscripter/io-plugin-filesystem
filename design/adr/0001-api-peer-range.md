@@ -14,4 +14,4 @@ flowscripter/io-plugin-filesystem#48 moves the plugin to a `tsc` build with `@fl
 
 ## Consequences
 
-- The ranges are raised by hand when the plugin starts using a newer API feature. A test fails if they differ.
+- The peer range is raised by hand when the plugin starts using a newer API feature. `sharedModules` reads it from `package.json` (ADR 0002).

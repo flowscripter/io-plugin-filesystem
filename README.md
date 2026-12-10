@@ -52,7 +52,7 @@
   `bun` export condition.
 - `@flowscripter/pluggable-io-framework-api` is a `peerDependency` (`^3.1.0`)
   supplied by the host, and the plugin declares the same range in its
-  `sharedModules`. A host registers the API package with
+  `sharedModules`, read at build time from `package.json`. A host registers the API package with
   `registerSharedModules` (or an import map in a browser) before loading
   the plugin, so `instanceof` checks on API classes such as
   `PermanentIOError` work across the plugin boundary. A host that has not

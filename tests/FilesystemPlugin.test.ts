@@ -87,6 +87,15 @@ describe("dynamic loading via dynamic-plugin-framework", () => {
     expect(imports).toContain(API_PACKAGE);
   });
 
+  test("the built plugin declares the API range from the peer dependency", async () => {
+    const builtPlugin = (await import(join(packageRoot, "dist", "src", "FilesystemPlugin.js")))
+      .default;
+    expect(builtPlugin.sharedModules).toEqual({
+      [API_PACKAGE]: packageJson.peerDependencies[API_PACKAGE],
+    });
+    expect(await Bun.file(join(packageRoot, "dist", "package.json")).exists()).toBe(true);
+  });
+
   test("discovers and instantiates the filesystem provider factory through a real import()", async () => {
     const pluginManager = new DefaultPluginManager([repository]);
     await pluginManager.registerExtensions(PLUGGABLE_IO_FRAMEWORK_PROVIDER_FACTORY_EXTENSION_POINT);

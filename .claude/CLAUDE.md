@@ -12,5 +12,5 @@ Bun library: a `file` protocol `IOProviderFactory` plugin for pluggable-io-frame
 ## Packaging
 
 - `exports`: `bun` -> `./index.ts`, `types` -> `./dist/index.d.ts`, `default` -> `./dist/index.js`. No bundle.
-- `@flowscripter/pluggable-io-framework-api` is a `peerDependency` (also in `devDependencies`). `src/FilesystemPlugin.ts` declares the same range in `sharedModules`; a test keeps them equal. Raise both together when the plugin starts using newer API features.
+- `@flowscripter/pluggable-io-framework-api` is a `peerDependency` (also in `devDependencies`). `src/FilesystemPlugin.ts` sets `sharedModules` from that peer range by importing `../package.json` (`resolveJsonModule`; `tsc` copies it to `dist/package.json`, which ships), see ADR 0002. Raise the range only in `peerDependencies` when the plugin starts using newer API features.
 - Any test that loads the plugin through a `PluginManager` must call `registerSharedModules` for the API package first, or the plugin is rejected as invalid.
