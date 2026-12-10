@@ -45,10 +45,18 @@
   streaming. `supportsRecursiveDirectTransfer` is `true` - a directory
   `sourcePath` is copied/moved recursively in one `directCopy`/`directMove`
   call, preserving empty subdirectories.
-- Bundled (`bun build --target bun`) as a single-file plugin, loaded by
-  `dynamic-plugin-framework` via `import()` - proven end to end in this
-  repo's tests via a real `LocalFolderPluginRepository`, not just
-  type-checking.
+- Published as `tsc` output (`dist/index.js` plus `.d.ts` declarations),
+  loaded by `dynamic-plugin-framework` via `import()` - proven end to end in
+  this repo's tests via a real `LocalFolderPluginRepository`, not just
+  type-checking. Bun consumers import the TypeScript source through the
+  `bun` export condition.
+- `@flowscripter/pluggable-io-framework-api` is a `peerDependency` (`^3.1.0`)
+  supplied by the host, and the plugin declares the same range in its
+  `sharedModules`, read at build time from `package.json`. A host registers the API package with
+  `registerSharedModules` (or an import map in a browser) before loading
+  the plugin, so `instanceof` checks on API classes such as
+  `PermanentIOError` work across the plugin boundary. A host that has not
+  registered it gets `isValidPlugin: false` from `loadPlugin`.
 - Discoverable via `NpmPluginRepository` (the mechanism behind
   `dynamic-cli-framework`'s `plugin add`/`plugin list` commands): the
   package.json `pluggable-io-framework` field declares this package's
@@ -70,17 +78,17 @@ A `file` location can be given in two forms:
   file (`filename`, an `entry` target) or the files matching a glob
   (`pattern`, a `pattern` target), which a string cannot express.
 
-## Bundled Bun Module Usage
+## Usage
 
 Loaded as a [dynamic-plugin-framework](https://github.com/flowscripter/dynamic-plugin-framework)
-plugin - see that project's docs for how a host application discovers and
-instantiates plugins. Direct usage of the bundle, where `registry` is a
-pluggable-io-framework `ProviderRegistry` (or any `ProviderResolver`):
+plugin - see that project's
+[Shared Modules](https://github.com/flowscripter/dynamic-plugin-framework/blob/main/README/implementation-details.md#shared-modules)
+docs for how a host supplies `@flowscripter/pluggable-io-framework-api`.
+Direct usage, where `registry` is a pluggable-io-framework
+`ProviderRegistry` (or any `ProviderResolver`):
 
 ```typescript
-import filesystemPlugin, {
-  filesystemIOProviderFactory,
-} from "https://unpkg.com/@flowscripter/io-plugin-filesystem/dist/bundle.js";
+import { filesystemIOProviderFactory } from "@flowscripter/io-plugin-filesystem";
 
 const provider = await filesystemIOProviderFactory.createProvider(
   { rootPath: "/data" },
@@ -98,9 +106,7 @@ Test:
 
 `bun test`
 
-Bundle for usage as a
-[dynamic-plugin-framework](https://github.com/flowscripter/dynamic-plugin-framework)
-plugin:
+Build `dist/` (JS and declarations, also the typecheck):
 
 `bun run build`
 
