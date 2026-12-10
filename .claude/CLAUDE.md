@@ -7,6 +7,7 @@ Bun library: a `file` protocol `IOProviderFactory` plugin for pluggable-io-frame
 - `bun run build` runs `tsc -p tsconfig.build.json`: emits `dist/index.js`, `dist/src/**` and `.d.ts` files. It is also the typecheck for `index.ts` and `src/`; `bunx tsc --noEmit` covers the tests.
 - `bun test`, `bunx oxlint index.ts src/ tests/`, `bunx oxfmt --check`.
 - `tests/FilesystemPlugin.test.ts` runs `bun run build` and loads `dist/index.js` through `LocalFolderPluginRepository`.
+- `bunfig.toml` excludes `dist/**` from coverage, so the CI coverage gate measures `src/` only.
 
 ## Packaging
 
