@@ -45,6 +45,14 @@
   streaming. `supportsRecursiveDirectTransfer` is `true` - a directory
   `sourcePath` is copied/moved recursively in one `directCopy`/`directMove`
   call, preserving empty subdirectories.
+- `getNativeLocator(path, { write? })`: returns the entry's absolute local
+  path, so a native tool (ffprobe, mediainfo, exiftool, ...) can open the
+  file itself instead of reading it through a stream or `io-gateway-http`.
+  The path is sandboxed against `rootPath` like every other method, so a
+  path that escapes the root (lexically or through a symlink) is rejected.
+  With `write: true` the parent directory is created first and the returned
+  path is where the tool should write. `expiresInSec` is ignored, since a
+  local path does not expire.
 - Published as `tsc` output (`dist/index.js` plus `.d.ts` declarations),
   loaded by `dynamic-plugin-framework` via `import()` - proven end to end in
   this repo's tests via a real `LocalFolderPluginRepository`, not just

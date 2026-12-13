@@ -13,4 +13,9 @@ Bun library: a `file` protocol `IOProviderFactory` plugin for pluggable-io-frame
 
 - `exports`: `bun` -> `./index.ts`, `types` -> `./dist/index.d.ts`, `default` -> `./dist/index.js`. No bundle.
 - `@flowscripter/pluggable-io-framework-api` is a `peerDependency` (also in `devDependencies`). `src/FilesystemPlugin.ts` sets `sharedModules` from that peer range by importing `../package.json` (`resolveJsonModule`; `tsc` copies it to `dist/package.json`, which ships), see ADR 0002. Raise the range only in `peerDependencies` when the plugin starts using newer API features.
+- `@flowscripter/pluggable-io-framework-api` dev version is `^3.2.0` for the `getNativeLocator` type; the peer range stays `^3.1.0` because the method is optional and the plugin imports nothing new from the API (ADR 0003).
 - Any test that loads the plugin through a `PluginManager` must call `registerSharedModules` for the API package first, or the plugin is rejected as invalid.
+
+## Provider
+
+- `FilesystemIOProvider.getNativeLocator` returns `resolvePath(rootPath, path)`; with `write: true` it also creates the parent directory, matching `getWritableStream`.
