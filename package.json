@@ -45,12 +45,12 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@flowscripter/dynamic-plugin-framework": "^2.3.12",
+    "@flowscripter/dynamic-plugin-framework": "^2.3.13",
     "@flowscripter/pluggable-io-framework-api": "^3.2.0",
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.12",
-    "oxfmt": "0.82.0",
-    "oxlint": "1.97.0"
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0"
   },
   "peerDependencies": {
     "@flowscripter/dynamic-plugin-framework": "*",
