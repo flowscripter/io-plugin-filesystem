@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type Item, PayloadKind } from "@flowscripter/pluggable-io-framework-api";
@@ -275,6 +275,46 @@ describe("FilesystemIOProvider", () => {
     await writer.close();
     expect(await Bun.file(join(root, "resume.txt")).text()).toBe("hello world");
   });
+  test("getNativeLocator returns the absolute path of an existing entry for reading", async () => {
+    await writeFile(join(root, "a.txt"), "abc");
+    const locator = await provider.getNativeLocator("a.txt");
+    expect(locator).toBe(join(root, "a.txt"));
+    expect(await Bun.file(locator!).text()).toBe("abc");
+  });
+
+  test("getNativeLocator with write creates the parent directory and returns a writable path", async () => {
+    const locator = await provider.getNativeLocator("sub/dir/out.txt", { write: true });
+    expect(locator).toBe(join(root, "sub", "dir", "out.txt"));
+    await writeFile(locator!, "written");
+    expect(await Bun.file(join(root, "sub", "dir", "out.txt")).text()).toBe("written");
+  });
+
+  test("getNativeLocator rejects paths that escape the root", async () => {
+    await expect(provider.getNativeLocator("../../etc/passwd")).rejects.toThrow(
+      /outside provider root/,
+    );
+    await expect(provider.getNativeLocator("../escape.txt", { write: true })).rejects.toThrow(
+      /outside provider root/,
+    );
+  });
+
+  test("getNativeLocator rejects a symlink that points outside the root", async () => {
+    const outside = await mkdtemp(join(tmpdir(), "pluggable-io-fs-outside-"));
+    try {
+      await symlink(outside, join(root, "link"));
+      await expect(provider.getNativeLocator("link/x.txt", { write: true })).rejects.toThrow(
+        /outside provider root/,
+      );
+    } finally {
+      await rm(outside, { recursive: true, force: true });
+    }
+  });
+
+  test('getNativeLocator with rootPath="" resolves to the absolute path', async () => {
+    const unrestricted = new FilesystemIOProvider("");
+    expect(await unrestricted.getNativeLocator(join(root, "a.txt"))).toBe(join(root, "a.txt"));
+  });
+
   test("disposal holds no resources and resolves", async () => {
     await provider[Symbol.asyncDispose]();
   });
