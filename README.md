@@ -10,15 +10,15 @@
 
 ## Key Features
 
-- Implements the `IOProviderFactory`/`IOProvider` contract from
+- Implements the [`IOProviderFactory`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/IOProviderFactory.html)/[`IOProvider`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/IOProvider.html) contract from
   [pluggable-io-framework-api](https://github.com/flowscripter/pluggable-io-framework-api)
   for the local filesystem - both source and sink.
 - Factory for the `file` protocol with the `js` payload kind. Locations are
   `file:` URLs (`file:///foo` or `file:/foo`) or bare paths, validated by
-  `filesystemLocationSchema` (`path`, plus an optional `filename` for a
+  [`filesystemLocationSchema`](https://flowscripter.github.io/io-plugin-filesystem/variables/filesystemLocationSchema.html) (`path`, plus an optional `filename` for a
   single entry or a glob `pattern` for matching entries). `toProviderInputs`
   joins `path` and `filename` with the OS path separator into a
-  `LocationTarget`.
+  [`LocationTarget`](https://flowscripter.github.io/pluggable-io-framework-api/types/LocationTarget.html).
 - Config: `{ rootPath?: string }` (validated with Zod) - `rootPath` is
   optional, defaulting to `""`. All paths passed to provider methods are
   resolved and sandboxed against `rootPath` - a path that would escape it is
@@ -30,16 +30,16 @@
 - `list` (recursive, regex-filterable), `getProperties`
   (size/lastModified/isContainer plus a `mode` extension property),
   `setProperties` (`lastModified` plus a `mode` property validated by
-  `filesystemSettablePropertySchema`), `delete`, `createContainer` and
+  [`filesystemSettablePropertySchema`](https://flowscripter.github.io/io-plugin-filesystem/variables/filesystemSettablePropertySchema.html)), `delete`, `createContainer` and
   `joinKey`.
-- Readable handles implement `RangeReadable` (`readRange(start, end)` with
-  an exclusive `end`). Writable handles implement `ResumableWritable`:
+- Readable handles implement [`RangeReadable`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/RangeReadable.html) (`readRange(start, end)` with
+  an exclusive `end`). Writable handles implement [`ResumableWritable`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/ResumableWritable.html):
   resuming appends from the file's current size, reported as `startOffset`.
 - Multipart writes (concurrent byte-range parts written directly to file
   offsets via a single shared file handle) at a caller-supplied part size -
   `getPartSizeConstraints` reports unconstrained bounds with an 8MB default,
   since the local filesystem imposes no real part-size limits.
-- `canDirectTransfer`/`directCopy`/`directMove`: two `FilesystemIOProvider`
+- `canDirectTransfer`/`directCopy`/`directMove`: two [`FilesystemIOProvider`](https://flowscripter.github.io/io-plugin-filesystem/classes/FilesystemIOProvider.html)
   instances with the same `rootPath` copy/move directly (`cp`/`rename`, with
   an `EXDEV` cross-device fallback to recursive copy+delete) instead of
   streaming. `supportsRecursiveDirectTransfer` is `true` - a directory
@@ -55,17 +55,17 @@
   local path does not expire.
 - Published as `tsc` output (`dist/index.js` plus `.d.ts` declarations),
   loaded by `dynamic-plugin-framework` via `import()` - proven end to end in
-  this repo's tests via a real `LocalFolderPluginRepository`, not just
+  this repo's tests via a real [`LocalFolderPluginRepository`](https://flowscripter.github.io/dynamic-plugin-framework/classes/LocalFolderPluginRepository.html), not just
   type-checking. Bun consumers import the TypeScript source through the
   `bun` export condition.
 - `@flowscripter/pluggable-io-framework-api` is a `peerDependency` (`^3.1.0`)
   supplied by the host, and the plugin declares the same range in its
   `sharedModules`, read at build time from `package.json`. A host registers the API package with
-  `registerSharedModules` (or an import map in a browser) before loading
+  [`registerSharedModules`](https://flowscripter.github.io/dynamic-plugin-framework/functions/registerSharedModules.html) (or an import map in a browser) before loading
   the plugin, so `instanceof` checks on API classes such as
-  `PermanentIOError` work across the plugin boundary. A host that has not
+  [`PermanentIOError`](https://flowscripter.github.io/pluggable-io-framework-api/classes/PermanentIOError.html) work across the plugin boundary. A host that has not
   registered it gets `isValidPlugin: false` from `loadPlugin`.
-- Discoverable via `NpmPluginRepository` (the mechanism behind
+- Discoverable via [`NpmPluginRepository`](https://flowscripter.github.io/dynamic-plugin-framework/classes/NpmPluginRepository.html) (the mechanism behind
   `dynamic-cli-framework`'s `plugin add`/`plugin list` commands): the
   package.json `pluggable-io-framework` field declares this package's
   extension points, so once installed into a CLI's local plugin store it is
@@ -82,7 +82,7 @@ A `file` location can be given in two forms:
   convenient form for code holding a path or URL, and the form other
   providers use when they resolve a `file` location.
 - A structured location object, `{ path, filename?, pattern? }`, validated
-  by `filesystemLocationSchema` directly. It is needed to address a single
+  by [`filesystemLocationSchema`](https://flowscripter.github.io/io-plugin-filesystem/variables/filesystemLocationSchema.html) directly. It is needed to address a single
   file (`filename`, an `entry` target) or the files matching a glob
   (`pattern`, a `pattern` target), which a string cannot express.
 
@@ -93,7 +93,7 @@ plugin - see that project's
 [Shared Modules](https://github.com/flowscripter/dynamic-plugin-framework/blob/main/README/implementation-details.md#shared-modules)
 docs for how a host supplies `@flowscripter/pluggable-io-framework-api`.
 Direct usage, where `registry` is a pluggable-io-framework
-`ProviderRegistry` (or any `ProviderResolver`):
+`ProviderRegistry` (or any [`ProviderResolver`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/ProviderResolver.html)):
 
 ```typescript
 import { filesystemIOProviderFactory } from "@flowscripter/io-plugin-filesystem";
