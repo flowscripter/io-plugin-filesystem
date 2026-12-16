@@ -19,3 +19,7 @@ Bun library: a `file` protocol `IOProviderFactory` plugin for pluggable-io-frame
 ## Provider
 
 - `FilesystemIOProvider.getNativeLocator` returns `resolvePath(rootPath, path)`; with `write: true` it also creates the parent directory, matching `getWritableStream`.
+
+## Docs
+
+- README symbol names link to the API docs (part of .github#189). After changing README docs or exported names, run `bunx typedoc index.ts` then `python3 -I ~/projects/flowscripter/.github/actions/api-doc-links/api_doc_links.py --fix` (see the API Doc Links section of the `.github` README).
