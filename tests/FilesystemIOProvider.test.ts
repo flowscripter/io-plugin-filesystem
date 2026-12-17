@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type Item, PayloadKind } from "@flowscripter/pluggable-io-framework-api";
+import { type Item, PayloadKind, PermanentIOError } from "@flowscripter/pluggable-io-framework-api";
 import { FilesystemIOProvider } from "../src/FilesystemIOProvider.ts";
 
 let root: string;
@@ -317,5 +317,43 @@ describe("FilesystemIOProvider", () => {
 
   test("disposal holds no resources and resolves", async () => {
     await provider[Symbol.asyncDispose]();
+  });
+
+  async function catchError(promise: Promise<unknown>): Promise<unknown> {
+    try {
+      await promise;
+    } catch (error) {
+      return error;
+    }
+    throw new Error("expected the promise to reject");
+  }
+
+  function expectMissingFileError(error: unknown): void {
+    expect(error).toBeInstanceOf(PermanentIOError);
+    expect(((error as Error).cause as NodeJS.ErrnoException).code).toBe("ENOENT");
+  }
+
+  test("getReadableStream of a missing file throws PermanentIOError with the ENOENT cause", async () => {
+    expectMissingFileError(await catchError(provider.getReadableStream("missing.txt")));
+  });
+
+  test("delete of a missing file throws PermanentIOError with the ENOENT cause", async () => {
+    expectMissingFileError(await catchError(provider.delete("missing.txt")));
+  });
+
+  test("getProperties of a missing file throws PermanentIOError with the ENOENT cause", async () => {
+    expectMissingFileError(await catchError(provider.getProperties("missing.txt")));
+  });
+
+  test("errors other than a missing file keep their type", async () => {
+    for (const call of [
+      () => provider.getReadableStream("../escape.txt"),
+      () => provider.delete("../escape.txt"),
+      () => provider.getProperties("../escape.txt"),
+    ]) {
+      const error = await catchError(call());
+      expect(error).toBeInstanceOf(Error);
+      expect(error).not.toBeInstanceOf(PermanentIOError);
+    }
   });
 });

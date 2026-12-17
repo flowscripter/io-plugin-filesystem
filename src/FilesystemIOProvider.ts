@@ -1,4 +1,4 @@
-import { chmod, cp, mkdir, rename, rm, utimes } from "node:fs/promises";
+import { chmod, cp, mkdir, rename, rm, stat, utimes } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import {
   type EntryProperties,
@@ -7,6 +7,7 @@ import {
   type Part,
   type PartSizeConstraints,
   PayloadKind,
+  PermanentIOError,
   type RangeReadable,
   type ResumableWritable,
   type ResumeToken,
@@ -22,6 +23,18 @@ import { statToProperties } from "./util/statToProperties.ts";
 import { walk } from "./util/walk.ts";
 
 const DEFAULT_PART_SIZE = 8 * 1024 * 1024;
+
+/**
+ * Rethrows a missing-entry (`ENOENT`) error as a `PermanentIOError` with the
+ * original error as `cause`, so consumers can tell "not found" apart from
+ * other failures. Any other error is rethrown unchanged.
+ */
+function rethrowMissing(error: unknown, path: string): never {
+  if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+    throw new PermanentIOError(`No such file or directory: ${path}`, { cause: error });
+  }
+  throw error;
+}
 
 /**
  * Local filesystem source/sink provider. All paths are resolved and
@@ -70,7 +83,11 @@ export class FilesystemIOProvider implements IOProvider<PayloadKind.Js> {
   }
 
   public async getProperties(path: string): Promise<EntryProperties> {
-    return statToProperties(resolvePath(this.rootPath, path));
+    try {
+      return await statToProperties(resolvePath(this.rootPath, path));
+    } catch (error) {
+      rethrowMissing(error, path);
+    }
   }
 
   public async setProperties(path: string, changes: EntryPropertyChanges): Promise<void> {
@@ -85,13 +102,24 @@ export class FilesystemIOProvider implements IOProvider<PayloadKind.Js> {
   }
 
   public async delete(path: string): Promise<void> {
-    await rm(resolvePath(this.rootPath, path), { recursive: true, force: false });
+    try {
+      await rm(resolvePath(this.rootPath, path), { recursive: true, force: false });
+    } catch (error) {
+      rethrowMissing(error, path);
+    }
   }
 
   public async getReadableStream(
     path: string,
   ): Promise<StreamHandle<PayloadKind.Js> & RangeReadable<PayloadKind.Js>> {
-    return createReadableHandle(resolvePath(this.rootPath, path));
+    const fullPath = resolvePath(this.rootPath, path);
+    // The file stream opens lazily, so check the entry exists up front.
+    try {
+      await stat(fullPath);
+    } catch (error) {
+      rethrowMissing(error, path);
+    }
+    return createReadableHandle(fullPath);
   }
 
   public async getWritableStream(

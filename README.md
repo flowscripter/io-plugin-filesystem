@@ -32,6 +32,10 @@
   `setProperties` (`lastModified` plus a `mode` property validated by
   [`filesystemSettablePropertySchema`](https://flowscripter.github.io/io-plugin-filesystem/variables/filesystemSettablePropertySchema.html)), `delete`, `createContainer` and
   `joinKey`.
+- A missing entry (`ENOENT`) on `getReadableStream`, `getProperties` or
+  `delete` throws [`PermanentIOError`](https://flowscripter.github.io/pluggable-io-framework-api/classes/PermanentIOError.html) with the original Node error as
+  `cause`, so consumers such as `io-gateway-http` can tell "not found" apart
+  from other failures. Other errors keep their original type.
 - Readable handles implement [`RangeReadable`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/RangeReadable.html) (`readRange(start, end)` with
   an exclusive `end`). Writable handles implement [`ResumableWritable`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/ResumableWritable.html):
   resuming appends from the file's current size, reported as `startOffset`.
