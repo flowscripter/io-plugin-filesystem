@@ -18,6 +18,7 @@ Bun library: a `file` protocol `IOProviderFactory` plugin for pluggable-io-frame
 
 ## Provider
 
+- `ENOENT` from `getReadableStream`, `getProperties` and `delete` is rethrown as `PermanentIOError` with the Node error as `cause` (`rethrowMissing` in `src/FilesystemIOProvider.ts`); other errors pass through unchanged. `getReadableStream` `stat`s the file first because the Node read stream opens lazily. `PermanentIOError` exists in the API since 3.1.0, so the peer range is unchanged.
 - `FilesystemIOProvider.getNativeLocator` returns `resolvePath(rootPath, path)`; with `write: true` it also creates the parent directory, matching `getWritableStream`.
 
 ## Docs
