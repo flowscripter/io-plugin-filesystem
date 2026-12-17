@@ -50,10 +50,11 @@ describe("filesystemPlugin", () => {
 
 describe("dynamic loading via dynamic-plugin-framework", () => {
   const entryPath = join(packageRoot, "dist", "index.js");
-  let dataDir: string;
-  let pluginFolder: string;
+  let dataDir = "";
+  let pluginFolder = "";
   let repository: LocalFolderPluginRepository;
 
+  // The tsc build can take well over Bun's default 5 s hook timeout on slow CI runners.
   beforeAll(async () => {
     // Build the published output so this test loads the tsc-emitted JS
     // through dynamic-plugin-framework's import(), not the TypeScript source.
@@ -74,11 +75,15 @@ describe("dynamic loading via dynamic-plugin-framework", () => {
         version: "0.1.0",
       },
     ]);
-  });
+  }, 120_000);
 
   afterAll(async () => {
-    await rm(dataDir, { recursive: true, force: true });
-    await rm(pluginFolder, { recursive: true, force: true });
+    if (dataDir) {
+      await rm(dataDir, { recursive: true, force: true });
+    }
+    if (pluginFolder) {
+      await rm(pluginFolder, { recursive: true, force: true });
+    }
   });
 
   test("keeps the API package as a bare import in the built JS", async () => {
