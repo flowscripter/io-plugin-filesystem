@@ -2,7 +2,10 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type Item, PayloadKind } from "@flowscripter/pluggable-io-framework-api";
+import {
+  type Item,
+  PayloadKind,
+} from "@flowscripter/pluggable-io-framework-api";
 import { createMultipartWriter } from "../../src/stream/createMultipartWriter.ts";
 
 let root: string;
@@ -31,7 +34,10 @@ describe("createMultipartWriter", () => {
           stream: new ReadableStream<Item<PayloadKind.Js>>({
             start(controller) {
               controller.enqueue({
-                payload: { kind: PayloadKind.Js, data: new TextEncoder().encode(text) },
+                payload: {
+                  kind: PayloadKind.Js,
+                  data: new TextEncoder().encode(text),
+                },
               });
               controller.close();
             },

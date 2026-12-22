@@ -3,7 +3,11 @@ import { filesystemSettablePropertySchema } from "../../src/schema/filesystemSet
 
 describe("filesystemSettablePropertySchema", () => {
   test("accepts mode and rejects a non-numeric mode", () => {
-    expect(filesystemSettablePropertySchema.parse({ mode: 0o600 })).toEqual({ mode: 0o600 });
-    expect(filesystemSettablePropertySchema.safeParse({ mode: "rw" }).success).toBe(false);
+    expect(filesystemSettablePropertySchema.parse({ mode: 0o600 })).toEqual({
+      mode: 0o600,
+    });
+    expect(
+      filesystemSettablePropertySchema.safeParse({ mode: "rw" }).success,
+    ).toBe(false);
   });
 });

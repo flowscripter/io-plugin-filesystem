@@ -7,7 +7,9 @@ export async function* walk(
   relDir: string,
   recursive: boolean,
 ): AsyncGenerator<string> {
-  const entries = await readdir(join(rootPath, relDir), { withFileTypes: true });
+  const entries = await readdir(join(rootPath, relDir), {
+    withFileTypes: true,
+  });
   for (const entry of entries) {
     const relPath = relDir ? `${relDir}/${entry.name}` : entry.name;
     yield relPath;

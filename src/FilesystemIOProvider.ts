@@ -31,7 +31,9 @@ const DEFAULT_PART_SIZE = 8 * 1024 * 1024;
  */
 function rethrowMissing(error: unknown, path: string): never {
   if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-    throw new PermanentIOError(`No such file or directory: ${path}`, { cause: error });
+    throw new PermanentIOError(`No such file or directory: ${path}`, {
+      cause: error,
+    });
   }
   throw error;
 }
@@ -70,8 +72,15 @@ export class FilesystemIOProvider implements IOProvider<PayloadKind.Js> {
   ): AsyncIterable<{ path: string; properties: EntryProperties }> {
     const rootPath = this.rootPath;
     const startDir = resolvePath(rootPath, path);
-    async function* generate(): AsyncGenerator<{ path: string; properties: EntryProperties }> {
-      for await (const relPath of walk(startDir, "", options?.recursive ?? false)) {
+    async function* generate(): AsyncGenerator<{
+      path: string;
+      properties: EntryProperties;
+    }> {
+      for await (const relPath of walk(
+        startDir,
+        "",
+        options?.recursive ?? false,
+      )) {
         if (options?.regex && !options.regex.test(relPath)) {
           continue;
         }
@@ -90,9 +99,14 @@ export class FilesystemIOProvider implements IOProvider<PayloadKind.Js> {
     }
   }
 
-  public async setProperties(path: string, changes: EntryPropertyChanges): Promise<void> {
+  public async setProperties(
+    path: string,
+    changes: EntryPropertyChanges,
+  ): Promise<void> {
     const fullPath = resolvePath(this.rootPath, path);
-    const properties = filesystemSettablePropertySchema.parse(changes.properties ?? {});
+    const properties = filesystemSettablePropertySchema.parse(
+      changes.properties ?? {},
+    );
     if (properties.mode !== undefined) {
       await chmod(fullPath, properties.mode);
     }
@@ -103,7 +117,10 @@ export class FilesystemIOProvider implements IOProvider<PayloadKind.Js> {
 
   public async delete(path: string): Promise<void> {
     try {
-      await rm(resolvePath(this.rootPath, path), { recursive: true, force: false });
+      await rm(resolvePath(this.rootPath, path), {
+        recursive: true,
+        force: false,
+      });
     } catch (error) {
       rethrowMissing(error, path);
     }
@@ -125,7 +142,10 @@ export class FilesystemIOProvider implements IOProvider<PayloadKind.Js> {
   public async getWritableStream(
     path: string,
     opts?: { resume?: ResumeToken },
-  ): Promise<StreamHandle<PayloadKind.Js> & ResumableWritable & { readonly startOffset: number }> {
+  ): Promise<
+    StreamHandle<PayloadKind.Js> &
+      ResumableWritable & { readonly startOffset: number }
+  > {
     return createWritableHandle(resolvePath(this.rootPath, path), opts?.resume);
   }
 
@@ -164,7 +184,9 @@ export class FilesystemIOProvider implements IOProvider<PayloadKind.Js> {
   }
 
   public canDirectTransfer(other: IOProvider): boolean {
-    return other instanceof FilesystemIOProvider && other.rootPath === this.rootPath;
+    return (
+      other instanceof FilesystemIOProvider && other.rootPath === this.rootPath
+    );
   }
 
   /** `directCopy`/`directMove` accept a directory `sourcePath` and recurse internally. */
@@ -177,7 +199,9 @@ export class FilesystemIOProvider implements IOProvider<PayloadKind.Js> {
   ): Promise<void> {
     const fullDest = resolvePath(this.rootPath, destPath);
     await mkdir(join(fullDest, ".."), { recursive: true });
-    await cp(resolvePath(this.rootPath, sourcePath), fullDest, { recursive: true });
+    await cp(resolvePath(this.rootPath, sourcePath), fullDest, {
+      recursive: true,
+    });
   }
 
   public async directMove(

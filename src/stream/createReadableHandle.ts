@@ -24,7 +24,9 @@ function openRange(
     start,
     end: end === undefined ? undefined : end - 1,
   });
-  return fromWebReadableStream(Readable.toWeb(nodeStream) as unknown as ReadableStream<Uint8Array>);
+  return fromWebReadableStream(
+    Readable.toWeb(nodeStream) as unknown as ReadableStream<Uint8Array>,
+  );
 }
 
 /**

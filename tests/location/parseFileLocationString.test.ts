@@ -11,7 +11,9 @@ describe("parseFileLocationString", () => {
   });
 
   test("bare paths pass through unchanged", () => {
-    expect(parseFileLocationString("relative/dir")).toEqual({ path: "relative/dir" });
+    expect(parseFileLocationString("relative/dir")).toEqual({
+      path: "relative/dir",
+    });
     expect(parseFileLocationString("/abs/dir")).toEqual({ path: "/abs/dir" });
   });
 

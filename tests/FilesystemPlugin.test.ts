@@ -27,9 +27,14 @@ const API_PACKAGE = "@flowscripter/pluggable-io-framework-api";
 // sharedModules and does not bundle it.
 beforeAll(async () => {
   const apiPackageJson = JSON.parse(
-    await readFile(join(packageRoot, "node_modules", API_PACKAGE, "package.json"), "utf8"),
+    await readFile(
+      join(packageRoot, "node_modules", API_PACKAGE, "package.json"),
+      "utf8",
+    ),
   ) as { version: string };
-  registerSharedModules({ [API_PACKAGE]: { version: apiPackageJson.version, exports: ioApi } });
+  registerSharedModules({
+    [API_PACKAGE]: { version: apiPackageJson.version, exports: ioApi },
+  });
 });
 
 describe("filesystemPlugin", () => {
@@ -38,7 +43,9 @@ describe("filesystemPlugin", () => {
     expect(descriptor?.extensionPoint).toBe(
       PLUGGABLE_IO_FRAMEWORK_PROVIDER_FACTORY_EXTENSION_POINT,
     );
-    expect(await descriptor?.factory.create()).toBe(filesystemIOProviderFactory);
+    expect(await descriptor?.factory.create()).toBe(
+      filesystemIOProviderFactory,
+    );
   });
 
   test("declares the API package as a shared module with the peerDependency range", () => {
@@ -60,17 +67,23 @@ describe("dynamic loading via dynamic-plugin-framework", () => {
     // through dynamic-plugin-framework's import(), not the TypeScript source.
     const build = Bun.spawnSync(["bun", "run", "build"], { cwd: packageRoot });
     if (build.exitCode !== 0) {
-      throw new Error(`Plugin build failed: ${build.stdout.toString()}${build.stderr.toString()}`);
+      throw new Error(
+        `Plugin build failed: ${build.stdout.toString()}${build.stderr.toString()}`,
+      );
     }
 
     dataDir = await mkdtemp(join(tmpdir(), "pluggable-io-fs-plugin-data-"));
-    pluginFolder = await mkdtemp(join(tmpdir(), "pluggable-io-fs-plugin-repo-"));
+    pluginFolder = await mkdtemp(
+      join(tmpdir(), "pluggable-io-fs-plugin-repo-"),
+    );
     repository = new LocalFolderPluginRepository(pluginFolder, "manifest.json");
     await repository.writeManifest([
       {
         pluginId: "io-plugin-filesystem",
         bundlePath: entryPath,
-        extensionPoints: [PLUGGABLE_IO_FRAMEWORK_PROVIDER_FACTORY_EXTENSION_POINT],
+        extensionPoints: [
+          PLUGGABLE_IO_FRAMEWORK_PROVIDER_FACTORY_EXTENSION_POINT,
+        ],
         name: "io-plugin-filesystem",
         version: "0.1.0",
       },
@@ -87,23 +100,33 @@ describe("dynamic loading via dynamic-plugin-framework", () => {
   });
 
   test("keeps the API package as a bare import in the built JS", async () => {
-    const source = await readFile(join(packageRoot, "dist", "src", "FilesystemPlugin.js"), "utf8");
-    const imports = new Bun.Transpiler({ loader: "js" }).scanImports(source).map((i) => i.path);
+    const source = await readFile(
+      join(packageRoot, "dist", "src", "FilesystemPlugin.js"),
+      "utf8",
+    );
+    const imports = new Bun.Transpiler({ loader: "js" })
+      .scanImports(source)
+      .map((i) => i.path);
     expect(imports).toContain(API_PACKAGE);
   });
 
   test("the built plugin declares the API range from the peer dependency", async () => {
-    const builtPlugin = (await import(join(packageRoot, "dist", "src", "FilesystemPlugin.js")))
-      .default;
+    const builtPlugin = (
+      await import(join(packageRoot, "dist", "src", "FilesystemPlugin.js"))
+    ).default;
     expect(builtPlugin.sharedModules).toEqual({
       [API_PACKAGE]: packageJson.peerDependencies[API_PACKAGE],
     });
-    expect(await Bun.file(join(packageRoot, "dist", "package.json")).exists()).toBe(true);
+    expect(
+      await Bun.file(join(packageRoot, "dist", "package.json")).exists(),
+    ).toBe(true);
   });
 
   test("discovers and instantiates the filesystem provider factory through a real import()", async () => {
     const pluginManager = new DefaultPluginManager([repository]);
-    await pluginManager.registerExtensions(PLUGGABLE_IO_FRAMEWORK_PROVIDER_FACTORY_EXTENSION_POINT);
+    await pluginManager.registerExtensions(
+      PLUGGABLE_IO_FRAMEWORK_PROVIDER_FACTORY_EXTENSION_POINT,
+    );
 
     const extensions = await pluginManager.getRegisteredExtensions(
       PLUGGABLE_IO_FRAMEWORK_PROVIDER_FACTORY_EXTENSION_POINT,
@@ -117,20 +140,31 @@ describe("dynamic loading via dynamic-plugin-framework", () => {
 
     const config = factory.configSchema.parse({ rootPath: dataDir });
     const provider = await factory.createProvider(config, {
-      resolver: { createProviderForLocation: () => Promise.reject(new Error("not used")) },
+      resolver: {
+        createProviderForLocation: () => Promise.reject(new Error("not used")),
+      },
     });
 
     const writable = await provider.getWritableStream("via-plugin.txt");
-    const writer = (writable.stream as WritableStream<Item<PayloadKind.Js>>).getWriter();
+    const writer = (
+      writable.stream as WritableStream<Item<PayloadKind.Js>>
+    ).getWriter();
     await writer.write({
-      payload: { kind: PayloadKind.Js, data: new TextEncoder().encode("loaded dynamically") },
+      payload: {
+        kind: PayloadKind.Js,
+        data: new TextEncoder().encode("loaded dynamically"),
+      },
     });
     await writer.close();
 
     const readable = await provider.getReadableStream("via-plugin.txt");
-    const reader = (readable.stream as ReadableStream<Item<PayloadKind.Js>>).getReader();
+    const reader = (
+      readable.stream as ReadableStream<Item<PayloadKind.Js>>
+    ).getReader();
     const { value } = await reader.read();
-    expect(new TextDecoder().decode(value?.payload.data)).toBe("loaded dynamically");
+    expect(new TextDecoder().decode(value?.payload.data)).toBe(
+      "loaded dynamically",
+    );
 
     await provider[Symbol.asyncDispose]();
   });
@@ -144,7 +178,9 @@ describe("NpmPluginRepository discovery", () => {
     // consumer CLI's local plugin store: a scoped package directory inside
     // some nodeModulesPath, discoverable by NpmPluginRepository without any
     // npm install/publish involved.
-    nodeModulesPath = await mkdtemp(join(tmpdir(), "io-plugin-filesystem-npm-repo-test-"));
+    nodeModulesPath = await mkdtemp(
+      join(tmpdir(), "io-plugin-filesystem-npm-repo-test-"),
+    );
     await mkdir(join(nodeModulesPath, "@flowscripter"), { recursive: true });
     await symlink(
       packageRoot,
@@ -164,7 +200,9 @@ describe("NpmPluginRepository discovery", () => {
     });
 
     const pluginManager = new DefaultPluginManager([repository]);
-    await pluginManager.registerExtensions(PLUGGABLE_IO_FRAMEWORK_PROVIDER_FACTORY_EXTENSION_POINT);
+    await pluginManager.registerExtensions(
+      PLUGGABLE_IO_FRAMEWORK_PROVIDER_FACTORY_EXTENSION_POINT,
+    );
     const extensions = await pluginManager.getRegisteredExtensions(
       PLUGGABLE_IO_FRAMEWORK_PROVIDER_FACTORY_EXTENSION_POINT,
     );
@@ -180,7 +218,9 @@ describe("NpmPluginRepository discovery", () => {
 describe("package.json packaging", () => {
   test("lists the API package as a peerDependency, not a dependency", () => {
     expect(packageJson.peerDependencies[API_PACKAGE]).toBeDefined();
-    expect((packageJson.dependencies as Record<string, string>)[API_PACKAGE]).toBeUndefined();
+    expect(
+      (packageJson.dependencies as Record<string, string>)[API_PACKAGE],
+    ).toBeUndefined();
   });
 
   test("points the entry points at the tsc output", () => {

@@ -29,7 +29,10 @@ async function committedSize(fullPath: string): Promise<number> {
 export async function createWritableHandle(
   fullPath: string,
   resume?: ResumeToken,
-): Promise<StreamHandle<PayloadKind.Js> & ResumableWritable & { readonly startOffset: number }> {
+): Promise<
+  StreamHandle<PayloadKind.Js> &
+    ResumableWritable & { readonly startOffset: number }
+> {
   await mkdir(dirname(fullPath), { recursive: true });
   const startOffset = resume ? await committedSize(fullPath) : 0;
   const nodeStream = createWriteStream(fullPath, { flags: resume ? "a" : "w" });
