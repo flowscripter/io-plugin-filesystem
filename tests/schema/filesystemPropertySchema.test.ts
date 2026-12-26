@@ -3,6 +3,8 @@ import { filesystemPropertySchema } from "../../src/schema/filesystemPropertySch
 
 describe("filesystemPropertySchema", () => {
   test("accepts a numeric mode", () => {
-    expect(filesystemPropertySchema.parse({ mode: 0o644 })).toEqual({ mode: 0o644 });
+    expect(filesystemPropertySchema.parse({ mode: 0o644 })).toEqual({
+      mode: 0o644,
+    });
   });
 });

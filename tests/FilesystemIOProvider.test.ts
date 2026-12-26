@@ -2,7 +2,11 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type Item, PayloadKind, PermanentIOError } from "@flowscripter/pluggable-io-framework-api";
+import {
+  type Item,
+  PayloadKind,
+  PermanentIOError,
+} from "@flowscripter/pluggable-io-framework-api";
 import { FilesystemIOProvider } from "../src/FilesystemIOProvider.ts";
 
 let root: string;
@@ -20,14 +24,18 @@ afterEach(async () => {
 describe("FilesystemIOProvider", () => {
   test("writes then reads back a file", async () => {
     const writable = await provider.getWritableStream("hello.txt");
-    const writer = (writable.stream as WritableStream<Item<PayloadKind.Js>>).getWriter();
+    const writer = (
+      writable.stream as WritableStream<Item<PayloadKind.Js>>
+    ).getWriter();
     await writer.write({
       payload: { kind: provider.kind, data: new TextEncoder().encode("hello") },
     });
     await writer.close();
 
     const readable = await provider.getReadableStream("hello.txt");
-    const reader = (readable.stream as ReadableStream<Item<PayloadKind.Js>>).getReader();
+    const reader = (
+      readable.stream as ReadableStream<Item<PayloadKind.Js>>
+    ).getReader();
     const { value } = await reader.read();
     expect(new TextDecoder().decode(value?.payload.data)).toBe("hello");
   });
@@ -51,7 +59,10 @@ describe("FilesystemIOProvider", () => {
     await writeFile(join(root, "sub", "c.txt"), "c");
 
     const paths: string[] = [];
-    for await (const item of provider.list(".", { recursive: true, regex: /\.txt$/ })) {
+    for await (const item of provider.list(".", {
+      recursive: true,
+      regex: /\.txt$/,
+    })) {
       paths.push(item.path);
     }
     expect(paths.sort()).toEqual(["a.txt", "sub/c.txt"]);
@@ -99,7 +110,9 @@ describe("FilesystemIOProvider", () => {
     const unrestricted = new FilesystemIOProvider("");
     await writeFile(join(root, "outside.txt"), "hello");
 
-    const properties = await unrestricted.getProperties(join(root, "outside.txt"));
+    const properties = await unrestricted.getProperties(
+      join(root, "outside.txt"),
+    );
     expect(properties.size).toBe(5);
   });
 
@@ -119,7 +132,10 @@ describe("FilesystemIOProvider", () => {
           stream: new ReadableStream<Item<PayloadKind.Js>>({
             start(controller) {
               controller.enqueue({
-                payload: { kind: provider.kind, data: original.subarray(start, end) },
+                payload: {
+                  kind: provider.kind,
+                  data: original.subarray(start, end),
+                },
               });
               controller.close();
             },
@@ -157,7 +173,9 @@ describe("FilesystemIOProvider", () => {
   });
 
   test("canDirectTransfer is false for a different root", async () => {
-    const otherRoot = await mkdtemp(join(tmpdir(), "pluggable-io-fs-test-other-"));
+    const otherRoot = await mkdtemp(
+      join(tmpdir(), "pluggable-io-fs-test-other-"),
+    );
     try {
       const other = new FilesystemIOProvider(otherRoot);
       expect(provider.canDirectTransfer(other)).toBe(false);
@@ -211,7 +229,9 @@ describe("FilesystemIOProvider", () => {
 
     expect((await provider.getProperties("dest/a.txt")).size).toBe(1);
     expect((await provider.getProperties("dest/nested/b.txt")).size).toBe(1);
-    expect((await provider.getProperties("dest/emptyDir")).isContainer).toBe(true);
+    expect((await provider.getProperties("dest/emptyDir")).isContainer).toBe(
+      true,
+    );
   });
 
   test("directMove recursively relocates a directory", async () => {
@@ -237,7 +257,9 @@ describe("FilesystemIOProvider", () => {
     const unrestricted = new FilesystemIOProvider();
     await writeFile(join(root, "outside.txt"), "hello");
 
-    const properties = await unrestricted.getProperties(join(root, "outside.txt"));
+    const properties = await unrestricted.getProperties(
+      join(root, "outside.txt"),
+    );
     expect(properties.size).toBe(5);
   });
   test("setProperties applies lastModified and ignores an absent properties bag", async () => {
@@ -250,7 +272,9 @@ describe("FilesystemIOProvider", () => {
 
   test("setProperties rejects a properties bag that fails settablePropertySchema", async () => {
     await writeFile(join(root, "a.txt"), "a");
-    await expect(provider.setProperties("a.txt", { properties: { mode: "rw" } })).rejects.toThrow();
+    await expect(
+      provider.setProperties("a.txt", { properties: { mode: "rw" } }),
+    ).rejects.toThrow();
   });
 
   test("joinKey joins with the OS path separator", () => {
@@ -259,18 +283,30 @@ describe("FilesystemIOProvider", () => {
 
   test("a write interrupted after a token is resumed from the committed size", async () => {
     const first = await provider.getWritableStream("resume.txt");
-    const firstWriter = (first.stream as WritableStream<Item<PayloadKind.Js>>).getWriter();
+    const firstWriter = (
+      first.stream as WritableStream<Item<PayloadKind.Js>>
+    ).getWriter();
     await firstWriter.write({
-      payload: { kind: PayloadKind.Js, data: new TextEncoder().encode("hello ") },
+      payload: {
+        kind: PayloadKind.Js,
+        data: new TextEncoder().encode("hello "),
+      },
     });
     const token = first.resumeToken();
     await firstWriter.abort(new Error("interrupted"));
 
-    const resumed = await provider.getWritableStream("resume.txt", { resume: token });
+    const resumed = await provider.getWritableStream("resume.txt", {
+      resume: token,
+    });
     expect(resumed.startOffset).toBe(6);
-    const writer = (resumed.stream as WritableStream<Item<PayloadKind.Js>>).getWriter();
+    const writer = (
+      resumed.stream as WritableStream<Item<PayloadKind.Js>>
+    ).getWriter();
     await writer.write({
-      payload: { kind: PayloadKind.Js, data: new TextEncoder().encode("world") },
+      payload: {
+        kind: PayloadKind.Js,
+        data: new TextEncoder().encode("world"),
+      },
     });
     await writer.close();
     expect(await Bun.file(join(root, "resume.txt")).text()).toBe("hello world");
@@ -283,28 +319,32 @@ describe("FilesystemIOProvider", () => {
   });
 
   test("getNativeLocator with write creates the parent directory and returns a writable path", async () => {
-    const locator = await provider.getNativeLocator("sub/dir/out.txt", { write: true });
+    const locator = await provider.getNativeLocator("sub/dir/out.txt", {
+      write: true,
+    });
     expect(locator).toBe(join(root, "sub", "dir", "out.txt"));
     await writeFile(locator!, "written");
-    expect(await Bun.file(join(root, "sub", "dir", "out.txt")).text()).toBe("written");
+    expect(await Bun.file(join(root, "sub", "dir", "out.txt")).text()).toBe(
+      "written",
+    );
   });
 
   test("getNativeLocator rejects paths that escape the root", async () => {
     await expect(provider.getNativeLocator("../../etc/passwd")).rejects.toThrow(
       /outside provider root/,
     );
-    await expect(provider.getNativeLocator("../escape.txt", { write: true })).rejects.toThrow(
-      /outside provider root/,
-    );
+    await expect(
+      provider.getNativeLocator("../escape.txt", { write: true }),
+    ).rejects.toThrow(/outside provider root/);
   });
 
   test("getNativeLocator rejects a symlink that points outside the root", async () => {
     const outside = await mkdtemp(join(tmpdir(), "pluggable-io-fs-outside-"));
     try {
       await symlink(outside, join(root, "link"));
-      await expect(provider.getNativeLocator("link/x.txt", { write: true })).rejects.toThrow(
-        /outside provider root/,
-      );
+      await expect(
+        provider.getNativeLocator("link/x.txt", { write: true }),
+      ).rejects.toThrow(/outside provider root/);
     } finally {
       await rm(outside, { recursive: true, force: true });
     }
@@ -312,7 +352,9 @@ describe("FilesystemIOProvider", () => {
 
   test('getNativeLocator with rootPath="" resolves to the absolute path', async () => {
     const unrestricted = new FilesystemIOProvider("");
-    expect(await unrestricted.getNativeLocator(join(root, "a.txt"))).toBe(join(root, "a.txt"));
+    expect(await unrestricted.getNativeLocator(join(root, "a.txt"))).toBe(
+      join(root, "a.txt"),
+    );
   });
 
   test("disposal holds no resources and resolves", async () => {
@@ -330,11 +372,15 @@ describe("FilesystemIOProvider", () => {
 
   function expectMissingFileError(error: unknown): void {
     expect(error).toBeInstanceOf(PermanentIOError);
-    expect(((error as Error).cause as NodeJS.ErrnoException).code).toBe("ENOENT");
+    expect(((error as Error).cause as NodeJS.ErrnoException).code).toBe(
+      "ENOENT",
+    );
   }
 
   test("getReadableStream of a missing file throws PermanentIOError with the ENOENT cause", async () => {
-    expectMissingFileError(await catchError(provider.getReadableStream("missing.txt")));
+    expectMissingFileError(
+      await catchError(provider.getReadableStream("missing.txt")),
+    );
   });
 
   test("delete of a missing file throws PermanentIOError with the ENOENT cause", async () => {
@@ -342,7 +388,9 @@ describe("FilesystemIOProvider", () => {
   });
 
   test("getProperties of a missing file throws PermanentIOError with the ENOENT cause", async () => {
-    expectMissingFileError(await catchError(provider.getProperties("missing.txt")));
+    expectMissingFileError(
+      await catchError(provider.getProperties("missing.txt")),
+    );
   });
 
   test("errors other than a missing file keep their type", async () => {

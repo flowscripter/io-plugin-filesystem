@@ -20,7 +20,9 @@ afterEach(async () => {
 });
 
 function item(text: string): Item<PayloadKind.Js> {
-  return { payload: { kind: PayloadKind.Js, data: new TextEncoder().encode(text) } };
+  return {
+    payload: { kind: PayloadKind.Js, data: new TextEncoder().encode(text) },
+  };
 }
 
 describe("createWritableHandle", () => {
@@ -29,7 +31,9 @@ describe("createWritableHandle", () => {
     const handle = await createWritableHandle(path);
     expect(isResumableWritable(handle)).toBe(true);
     expect(handle.startOffset).toBe(0);
-    const writer = (handle.stream as WritableStream<Item<PayloadKind.Js>>).getWriter();
+    const writer = (
+      handle.stream as WritableStream<Item<PayloadKind.Js>>
+    ).getWriter();
     await writer.write(item("abc"));
     expect(handle.resumeToken()).toEqual({ offset: 3 });
     await writer.close();
@@ -37,9 +41,13 @@ describe("createWritableHandle", () => {
   });
 
   test("resuming a missing file starts at offset 0", async () => {
-    const handle = await createWritableHandle(join(root, "missing.txt"), { offset: 10 });
+    const handle = await createWritableHandle(join(root, "missing.txt"), {
+      offset: 10,
+    });
     expect(handle.startOffset).toBe(0);
-    await (handle.stream as WritableStream<Item<PayloadKind.Js>>).getWriter().close();
+    await (handle.stream as WritableStream<Item<PayloadKind.Js>>)
+      .getWriter()
+      .close();
   });
 
   test("resume appends from the file's actual size, not the token offset", async () => {
@@ -47,7 +55,9 @@ describe("createWritableHandle", () => {
     await Bun.write(path, "hello ");
     const handle = await createWritableHandle(path, { offset: 2 });
     expect(handle.startOffset).toBe(6);
-    const writer = (handle.stream as WritableStream<Item<PayloadKind.Js>>).getWriter();
+    const writer = (
+      handle.stream as WritableStream<Item<PayloadKind.Js>>
+    ).getWriter();
     await writer.write(item("world"));
     await writer.close();
     expect(await Bun.file(path).text()).toBe("hello world");
@@ -55,11 +65,15 @@ describe("createWritableHandle", () => {
   });
 
   test("a failing stat other than a missing file is reported", async () => {
-    await expect(createWritableHandle(join(root, "a\0b"), { offset: 0 })).rejects.toThrow();
+    await expect(
+      createWritableHandle(join(root, "a\0b"), { offset: 0 }),
+    ).rejects.toThrow();
   });
   test("a write failure rejects the write", async () => {
     const handle = await createWritableHandle(root);
-    const writer = (handle.stream as WritableStream<Item<PayloadKind.Js>>).getWriter();
+    const writer = (
+      handle.stream as WritableStream<Item<PayloadKind.Js>>
+    ).getWriter();
     await expect(writer.write(item("abc"))).rejects.toThrow();
   });
 });

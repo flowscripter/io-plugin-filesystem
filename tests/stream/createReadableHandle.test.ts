@@ -20,7 +20,9 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true });
 });
 
-async function text(stream: ReadableStream<Item<PayloadKind.Js>>): Promise<string> {
+async function text(
+  stream: ReadableStream<Item<PayloadKind.Js>>,
+): Promise<string> {
   const chunks: Uint8Array[] = [];
   const reader = stream.getReader();
   for (;;) {
@@ -34,7 +36,9 @@ async function text(stream: ReadableStream<Item<PayloadKind.Js>>): Promise<strin
 describe("createReadableHandle", () => {
   test("streams the whole file", async () => {
     const handle = createReadableHandle(join(root, "a.txt"));
-    expect(await text(handle.stream as ReadableStream<Item<PayloadKind.Js>>)).toBe("0123456789");
+    expect(
+      await text(handle.stream as ReadableStream<Item<PayloadKind.Js>>),
+    ).toBe("0123456789");
     await handle.readRange(0, 0);
   });
 
@@ -42,7 +46,9 @@ describe("createReadableHandle", () => {
     const handle = createReadableHandle(join(root, "a.txt"));
     expect(isRangeReadable(handle)).toBe(true);
     expect(await text(await handle.readRange(2, 5))).toBe("234");
-    expect(await text(await handle.readRange(8, Number.MAX_SAFE_INTEGER))).toBe("89");
+    expect(await text(await handle.readRange(8, Number.MAX_SAFE_INTEGER))).toBe(
+      "89",
+    );
     expect(await text(await handle.readRange(5, 5))).toBe("");
   });
 });

@@ -1,8 +1,14 @@
-import { type IOProviderFactory, PayloadKind } from "@flowscripter/pluggable-io-framework-api";
+import {
+  type IOProviderFactory,
+  PayloadKind,
+} from "@flowscripter/pluggable-io-framework-api";
 import { FilesystemIOProvider } from "./FilesystemIOProvider.ts";
 import { parseFileLocationString } from "./location/parseFileLocationString.ts";
 import { toFileProviderInputs } from "./location/toFileProviderInputs.ts";
-import { type FilesystemConfig, filesystemConfigSchema } from "./schema/filesystemConfigSchema.ts";
+import {
+  type FilesystemConfig,
+  filesystemConfigSchema,
+} from "./schema/filesystemConfigSchema.ts";
 import {
   type FilesystemLocation,
   filesystemLocationSchema,

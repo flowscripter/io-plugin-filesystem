@@ -1,7 +1,9 @@
 import { stat } from "node:fs/promises";
 import type { EntryProperties } from "@flowscripter/pluggable-io-framework-api";
 
-export async function statToProperties(fullPath: string): Promise<EntryProperties> {
+export async function statToProperties(
+  fullPath: string,
+): Promise<EntryProperties> {
   const stats = await stat(fullPath);
   const isContainer = stats.isDirectory();
   return {

@@ -8,7 +8,11 @@ describe("filesystemLocationSchema", () => {
 
   test("rejects filename together with pattern", () => {
     expect(
-      filesystemLocationSchema.safeParse({ path: "/", filename: "a", pattern: "*" }).success,
+      filesystemLocationSchema.safeParse({
+        path: "/",
+        filename: "a",
+        pattern: "*",
+      }).success,
     ).toBe(false);
   });
 

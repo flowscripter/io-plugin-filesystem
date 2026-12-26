@@ -3,7 +3,10 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { PayloadKind, type ProviderContext } from "@flowscripter/pluggable-io-framework-api";
+import {
+  PayloadKind,
+  type ProviderContext,
+} from "@flowscripter/pluggable-io-framework-api";
 import { filesystemIOProviderFactory } from "../src/FilesystemIOProviderFactory.ts";
 
 const context: ProviderContext = {
@@ -20,7 +23,10 @@ describe("filesystemIOProviderFactory", () => {
 
   test("config schema accepts a config with no rootPath, defaulting to unrestricted access", async () => {
     const config = filesystemIOProviderFactory.configSchema.parse({});
-    const provider = await filesystemIOProviderFactory.createProvider(config, context);
+    const provider = await filesystemIOProviderFactory.createProvider(
+      config,
+      context,
+    );
 
     const root = await mkdtemp(join(tmpdir(), "pluggable-io-fs-factory-test-"));
     try {
@@ -33,7 +39,9 @@ describe("filesystemIOProviderFactory", () => {
   });
 
   test("config schema still accepts an explicit rootPath", () => {
-    const config = filesystemIOProviderFactory.configSchema.parse({ rootPath: "/data" });
+    const config = filesystemIOProviderFactory.configSchema.parse({
+      rootPath: "/data",
+    });
     expect(config.rootPath).toBe("/data");
   });
 
@@ -45,8 +53,12 @@ describe("filesystemIOProviderFactory", () => {
       ...raw,
       filename: "a.txt",
     });
-    const { config, target } = filesystemIOProviderFactory.toProviderInputs(location);
+    const { config, target } =
+      filesystemIOProviderFactory.toProviderInputs(location);
     expect(config).toEqual({ rootPath: "" });
-    expect(target).toEqual({ kind: "entry", key: join(location.path, "a.txt") });
+    expect(target).toEqual({
+      kind: "entry",
+      key: join(location.path, "a.txt"),
+    });
   });
 });
